@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banana Button</title>
+</head>
+<body>
+  <h1>Banana Button 🍌</h1>
+  <button id="bananaBtn">Are you like banana button?</button>
+  <ol id="userList"></ol>
+
+  <!-- Firebase + Banana Button JS -->
+  <script type="module">
+    // Import the functions from the SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    // Your web app's Firebase configuration (Twoja konfiguracja)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDmi-wPA86j8lVClrWBvhuEPbj5q4QFEQ4",
+      authDomain: "bananabutton-a4cda.firebaseapp.com",
+      projectId: "bananabutton-a4cda",
+      storageBucket: "bananabutton-a4cda.firebasestorage.app",
+      messagingSenderId: "228330399578",
+      appId: "1:228330399578:web:a889fbd95e0f62cad0f563"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const btn = document.getElementById("bananaBtn");
+    const list = document.getElementById("userList");
+
+    btn.addEventListener("click", async () => {
+      const nickname = prompt("Enter your nickname:");
+      if (!nickname) return;
+
+      // Dodaj nick do Firestore
+      await addDoc(collection(db, "clicks"), { name: nickname, time: Date.now() });
+
+      // Pobierz wszystkie wpisy i wyświetl w liście
+      const q = query(collection(db, "clicks"), orderBy("time"));
+      const snapshot = await getDocs(q);
+
+      list.innerHTML = "";
+      let index = 1;
+      snapshot.forEach(doc => {
+        const li = document.createElement("li");
+        li.textContent = `${index}. ${doc.data().name}`;
+        list.appendChild(li);
+        index++;
+      });
+    });
+  </script>
+</body>
+</html>
